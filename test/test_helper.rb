@@ -88,8 +88,9 @@ if Rails::VERSION::MAJOR >= 5
   module ClearRawPostHeader
     # Forward all args/keywords/block: ActionController::TestCase#process takes
     # keyword arguments (params:, headers:, ...) on Rails 5+, and Ruby 3 keeps
-    # keywords separate from *args.
-    def process(...)
+    # keywords separate from *args. Spelled out rather than using `...`, which is a
+    # syntax error before Ruby 2.7.
+    def process(action, *args, **kwargs, &block)
       @request.delete_header 'RAW_POST_DATA'
       super
     end
