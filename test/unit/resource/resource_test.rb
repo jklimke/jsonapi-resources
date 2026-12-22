@@ -538,6 +538,19 @@ LEFT JOIN people AS author_sorting ON author_sorting.id = posts.author_id", resu
     end
   end
 
+  def test_belongs_to_warns_and_adds_to_one_relationship
+    _out, err = capture_io do
+      eval <<-CODE
+        class BelongsToWarningResource < JSONAPI::Resource
+          abstract
+          belongs_to :author
+        end
+      CODE
+    end
+    assert_match(/DEPRECATION WARNING: In ResourceTest::BelongsToWarningResource you exposed a `has_one` relationship/, err)
+    assert_kind_of JSONAPI::Relationship::ToOne, BelongsToWarningResource._relationships[:author]
+  end
+
   def test_id_attr_deprecation
     _out, err = capture_io do
       eval <<-CODE
