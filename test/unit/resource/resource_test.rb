@@ -562,6 +562,38 @@ LEFT JOIN people AS author_sorting ON author_sorting.id = posts.author_id", resu
     assert_match /DEPRECATION WARNING: Id without format is no longer supported. Please remove ids from attributes, or specify a format./, err
   end
 
+  def test_deprecation_warnings_respect_configured_behavior
+    original_behavior = JSONAPI.deprecator.behavior
+    JSONAPI.deprecator.behavior = :raise
+
+    assert_raises(ActiveSupport::DeprecationException) do
+      eval <<-CODE
+        class RaisingIdResource < JSONAPI::Resource
+          abstract
+          attribute :id
+        end
+      CODE
+    end
+    assert_raises(ActiveSupport::DeprecationException) do
+      eval <<-CODE
+        class RaisingBelongsToResource < JSONAPI::Resource
+          abstract
+          belongs_to :author
+        end
+      CODE
+    end
+  ensure
+    JSONAPI.deprecator.behavior = original_behavior
+  end
+
+  def test_deprecator_is_the_one_configured_by_the_application
+    if Rails.application.respond_to?(:deprecators)
+      assert_same JSONAPI.deprecator, Rails.application.deprecators[:jsonapi_resources]
+    else
+      assert_same ActiveSupport::Deprecation, JSONAPI.deprecator
+    end
+  end
+
   def test_id_attr_with_format
     _out, err = capture_io do
       eval <<-CODE

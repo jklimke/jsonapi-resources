@@ -541,9 +541,7 @@ module JSONAPI
         check_reserved_attribute_name(attr)
 
         if (attr == :id) && (options[:format].nil?)
-          # ActiveSupport::Deprecation's class-level #warn was made private in
-          # Rails 8.1; use an instance deprecator, which works on Rails 5-8.
-          ActiveSupport::Deprecation.new.warn('Id without format is no longer supported. Please remove ids from attributes, or specify a format.')
+          JSONAPI.deprecator.warn('Id without format is no longer supported. Please remove ids from attributes, or specify a format.')
         end
 
         check_duplicate_attribute_name(attr) if options[:format].nil?
@@ -583,11 +581,11 @@ module JSONAPI
       end
 
       def belongs_to(*attrs)
-        ActiveSupport::Deprecation.new.warn("In #{name} you exposed a `has_one` relationship "\
-                                            " using the `belongs_to` class method. We think `has_one`" \
-                                            " is more appropriate. If you know what you're doing," \
-                                            " and don't want to see this warning again, override the" \
-                                            " `belongs_to` class method on your resource.")
+        JSONAPI.deprecator.warn("In #{name} you exposed a `has_one` relationship "\
+                                " using the `belongs_to` class method. We think `has_one`" \
+                                " is more appropriate. If you know what you're doing," \
+                                " and don't want to see this warning again, override the" \
+                                " `belongs_to` class method on your resource.")
         _add_relationship(Relationship::ToOne, *attrs)
       end
 
