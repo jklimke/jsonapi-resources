@@ -14,6 +14,10 @@ platforms :ruby do
   elsif version.start_with?('8') || version == 'master'
     # Rails 8 requires the sqlite3 2.x line
     gem 'sqlite3', '~> 2.1'
+  elsif version == 'default'
+    # The default railties requirement is open-ended, so leave sqlite3 open as well:
+    # Bundler then picks the newest pair the running Ruby supports.
+    gem 'sqlite3', '>= 1.4'
   else
     gem 'sqlite3', '~> 1.4'
   end
