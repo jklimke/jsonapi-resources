@@ -1,3 +1,5 @@
+require 'jsonapi/deprecator'
+require 'jsonapi/railtie'
 require 'jsonapi/naive_cache'
 require 'jsonapi/compiled_json'
 require 'jsonapi/resource'
